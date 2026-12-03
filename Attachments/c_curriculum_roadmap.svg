@@ -1,0 +1,424 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1160" width="1300" height="1160">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="canvas-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080c14"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#080c14"/>
+    </linearGradient>
+
+    <!-- Tier Container Gradients -->
+    <linearGradient id="grad-tier1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#022c22" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <linearGradient id="grad-tier2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#78350f" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#451a03" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <linearGradient id="grad-tier3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#312e81" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <linearGradient id="grad-tier4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#881337" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#4c0519" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- Node Card Gradients -->
+    <linearGradient id="card-node" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <linearGradient id="card-node-vol2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2d1520"/>
+      <stop offset="100%" stop-color="#180b11"/>
+    </linearGradient>
+
+    <!-- Arrow Markers -->
+    <marker id="arr-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arr-tier" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+
+    <!-- Drop Shadows -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <style>
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 800; }
+    .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 500; }
+    .tier-header { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: 1px; }
+    .node-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 600; font-size: 13.5px; fill: #f1f5f9; }
+    .node-num { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; font-size: 12px; }
+    .tag-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 500; font-size: 10.5px; fill: #94a3b8; }
+  </style>
+
+  <!-- Background Canvas -->
+  <rect width="1300" height="1160" fill="url(#canvas-bg)"/>
+
+  <!-- Subtle Blueprint Grid Pattern -->
+  <g opacity="0.04" stroke="#ffffff" stroke-width="1">
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="30" y2="0"/>
+      <line x1="0" y1="0" x2="0" y2="30"/>
+    </pattern>
+    <rect width="1300" height="1160" fill="url(#grid)"/>
+  </g>
+
+  <!-- ================= MASTER HEADER ================= -->
+  <g transform="translate(650, 48)" text-anchor="middle">
+    <text class="title" font-size="25" fill="#f8fafc" letter-spacing="1.5">C PROGRAMMING &amp; MEMORY ARCHITECTURE ROADMAP</text>
+    <text class="subtitle" font-size="13" fill="#38bdf8" y="24" letter-spacing="0.5">The Definitive 20-Stage Curriculum: From Bare-Metal Foundations to Offensive Security Exploitation</text>
+  </g>
+
+  <!-- ================= TIER 1: LEVEL 1 BASIC (FOUNDATIONS) ================= -->
+  <g transform="translate(50, 95)">
+    <!-- Container -->
+    <rect width="1200" height="205" rx="16" fill="url(#grad-tier1)" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.4" filter="url(#shadow)"/>
+    
+    <!-- Tier Badge -->
+    <rect x="24" y="-14" width="260" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+    <circle cx="40" cy="0" r="4.5" fill="#34d399"/>
+    <text x="54" y="4" class="tier-header" font-size="12" fill="#6ee7b7">LEVEL 1: BASIC (FOUNDATIONS)</text>
+
+    <!-- Node 01 -->
+    <g transform="translate(35, 36)" filter="url(#shadow)">
+      <rect width="190" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#10b981"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">01</text>
+      <text x="38" y="25" class="node-text">Environment</text>
+      <text x="16" y="44" class="tag-sub">GCC, Clang &amp; Toolchains</text>
+    </g>
+
+    <!-- Arrow 01 -> 02 -->
+    <path d="M 230 65 L 260 65" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Node 02 -->
+    <g transform="translate(268, 36)" filter="url(#shadow)">
+      <rect width="190" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#10b981"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">02</text>
+      <text x="38" y="25" class="node-text">Data Types</text>
+      <text x="16" y="44" class="tag-sub">Primitives, Bits &amp; Limits</text>
+    </g>
+
+    <!-- Arrow 02 -> 03 -->
+    <path d="M 463 65 L 493 65" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Node 03 -->
+    <g transform="translate(501, 36)" filter="url(#shadow)">
+      <rect width="190" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#10b981"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">03</text>
+      <text x="38" y="25" class="node-text">Input &amp; Output</text>
+      <text x="16" y="44" class="tag-sub">printf, scanf &amp; Streams</text>
+    </g>
+
+    <!-- Arrow 03 -> 04 -->
+    <path d="M 696 65 L 726 65" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Node 04 -->
+    <g transform="translate(734, 36)" filter="url(#shadow)">
+      <rect width="190" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#10b981"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">04</text>
+      <text x="38" y="25" class="node-text">Operators</text>
+      <text x="16" y="44" class="tag-sub">Arithmetic, Logic &amp; Prec.</text>
+    </g>
+
+    <!-- Arrow 04 -> 05 -->
+    <path d="M 929 65 L 959 65" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Node 05 -->
+    <g transform="translate(967, 36)" filter="url(#shadow)">
+      <rect width="198" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#10b981"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">05</text>
+      <text x="38" y="25" class="node-text">Conditionals</text>
+      <text x="16" y="44" class="tag-sub">if / else &amp; switch-case</text>
+    </g>
+
+    <!-- Turn Arrow 05 -> 06 -->
+    <path d="M 1066 94 L 1066 122" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Node 06 -->
+    <g transform="translate(967, 126)" filter="url(#shadow)">
+      <rect width="198" height="58" rx="10" fill="url(#card-node)" stroke="#10b981" stroke-width="1.4"/>
+      <rect width="4" height="58" rx="2" fill="#34d399"/>
+      <text x="16" y="25" class="node-num" fill="#34d399">06</text>
+      <text x="38" y="25" class="node-text">Loops &amp; Control</text>
+      <text x="16" y="44" class="tag-sub">for, while, do &amp; goto</text>
+    </g>
+
+    <!-- Checkpoint note -->
+    <text x="35" y="165" class="subtitle" font-size="12" fill="#94a3b8">💡 Foundations Checkpoint: Syntax, control-flow graphs, compilation pipeline, and stack execution basics.</text>
+  </g>
+
+  <!-- Level 1 -> Level 2 Bridge Connector -->
+  <path d="M 650 300 L 650 345" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-tier)"/>
+
+  <!-- ================= TIER 2: LEVEL 2 INTERMEDIATE (DATA & MEMORY) ================= -->
+  <g transform="translate(50, 350)">
+    <!-- Container -->
+    <rect width="1200" height="235" rx="16" fill="url(#grad-tier2)" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.4" filter="url(#shadow)"/>
+    
+    <!-- Tier Badge -->
+    <rect x="24" y="-14" width="310" height="28" rx="14" fill="#78350f" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="40" cy="0" r="4.5" fill="#fbbf24"/>
+    <text x="54" y="4" class="tier-header" font-size="12" fill="#fde68a">LEVEL 2: INTERMEDIATE (DATA &amp; MEMORY)</text>
+
+    <!-- Node 07 -->
+    <g transform="translate(35, 36)" filter="url(#shadow)">
+      <rect width="235" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">07</text>
+      <text x="38" y="25" class="node-text">Functions &amp; Scope</text>
+      <text x="16" y="44" class="tag-sub">Pass-by-Value &amp; Lifetimes</text>
+    </g>
+
+    <path d="M 275 65 L 310 65" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Node 08 -->
+    <g transform="translate(318, 36)" filter="url(#shadow)">
+      <rect width="235" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">08</text>
+      <text x="38" y="25" class="node-text">Arrays &amp; Matrices</text>
+      <text x="16" y="44" class="tag-sub">Contiguous RAM &amp; 2D Math</text>
+    </g>
+
+    <path d="M 558 65 L 593 65" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Node 09 -->
+    <g transform="translate(601, 36)" filter="url(#shadow)">
+      <rect width="235" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">09</text>
+      <text x="38" y="25" class="node-text">Strings Deep Dive</text>
+      <text x="16" y="44" class="tag-sub">Null Byte, RODATA &amp; Safe APIs</text>
+    </g>
+
+    <path d="M 841 65 L 876 65" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Node 10 -->
+    <g transform="translate(884, 36)" filter="url(#shadow)">
+      <rect width="280" height="58" rx="10" fill="url(#card-node)" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect width="5" height="58" rx="2" fill="#fbbf24"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">10</text>
+      <text x="38" y="25" class="node-text" font-weight="700">Pointers Core Concept</text>
+      <text x="16" y="44" class="tag-sub">&amp;, *, RAM Addresses &amp; NULL</text>
+    </g>
+
+    <!-- Turn Arrow 10 -> 11 -->
+    <path d="M 1024 94 L 1024 142" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Row 2 Nodes (11 -> 12 -> 13) -->
+    <!-- Node 11 -->
+    <g transform="translate(845, 146)" filter="url(#shadow)">
+      <rect width="320" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">11</text>
+      <text x="38" y="25" class="node-text">Pointers + Arrays + Funcs</text>
+      <text x="16" y="44" class="tag-sub">Pointer Arith, Decay &amp; Callbacks</text>
+    </g>
+
+    <path d="M 840 175 L 780 175" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Node 12 -->
+    <g transform="translate(445, 146)" filter="url(#shadow)">
+      <rect width="325" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">12</text>
+      <text x="38" y="25" class="node-text">Dynamic Memory Allocation</text>
+      <text x="16" y="44" class="tag-sub">malloc, calloc, realloc &amp; free</text>
+    </g>
+
+    <path d="M 440 175 L 380 175" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+    <!-- Node 13 -->
+    <g transform="translate(35, 146)" filter="url(#shadow)">
+      <rect width="335" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#f59e0b"/>
+      <text x="16" y="25" class="node-num" fill="#fbbf24">13</text>
+      <text x="38" y="25" class="node-text">Structures, Unions &amp; Enums</text>
+      <text x="16" y="44" class="tag-sub">Padding, Alignment, Punning &amp; typedef</text>
+    </g>
+  </g>
+
+  <!-- Level 2 -> Level 3 Bridge Connector -->
+  <path d="M 650 585 L 650 630" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-tier)"/>
+
+  <!-- ================= TIER 3: LEVEL 3 ADVANCED (SYSTEMS & LOW-LEVEL) ================= -->
+  <g transform="translate(50, 635)">
+    <!-- Container -->
+    <rect width="1200" height="235" rx="16" fill="url(#grad-tier3)" stroke="#8b5cf6" stroke-width="1.5" stroke-opacity="0.4" filter="url(#shadow)"/>
+    
+    <!-- Tier Badge -->
+    <rect x="24" y="-14" width="340" height="28" rx="14" fill="#312e81" stroke="#8b5cf6" stroke-width="1.5"/>
+    <circle cx="40" cy="0" r="4.5" fill="#c084fc"/>
+    <text x="54" y="4" class="tier-header" font-size="12" fill="#e9d5ff">LEVEL 3: ADVANCED (SYSTEMS &amp; LOW-LEVEL)</text>
+
+    <!-- Node 14 -->
+    <g transform="translate(35, 36)" filter="url(#shadow)">
+      <rect width="235" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">14</text>
+      <text x="38" y="25" class="node-text">File I/O &amp; Streams</text>
+      <text x="16" y="44" class="tag-sub">FILE*, fread, fwrite &amp; fseek</text>
+    </g>
+
+    <path d="M 275 65 L 310 65" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Node 15 -->
+    <g transform="translate(318, 36)" filter="url(#shadow)">
+      <rect width="235" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">15</text>
+      <text x="38" y="25" class="node-text">Preprocessor &amp; Macros</text>
+      <text x="16" y="44" class="tag-sub">Guards, #, ## &amp; Inlining</text>
+    </g>
+
+    <path d="M 558 65 L 593 65" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Node 16 -->
+    <g transform="translate(601, 36)" filter="url(#shadow)">
+      <rect width="245" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">16</text>
+      <text x="38" y="25" class="node-text">Advanced Pointers</text>
+      <text x="16" y="44" class="tag-sub">Double Ptrs, void*, restrict</text>
+    </g>
+
+    <path d="M 851 65 L 886 65" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Node 17 -->
+    <g transform="translate(894, 36)" filter="url(#shadow)">
+      <rect width="270" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">17</text>
+      <text x="38" y="25" class="node-text">Bitwise &amp; Registers</text>
+      <text x="16" y="44" class="tag-sub">Masking, Shifts &amp; Bitfields</text>
+    </g>
+
+    <!-- Turn Arrow 17 -> 18 -->
+    <path d="M 1029 94 L 1029 142" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Row 2 Nodes (18 -> 19 -> 20) -->
+    <!-- Node 18 -->
+    <g transform="translate(855, 146)" filter="url(#shadow)">
+      <rect width="310" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">18</text>
+      <text x="38" y="25" class="node-text">Data Structures in C</text>
+      <text x="16" y="44" class="tag-sub">Lists, Stacks, Queues &amp; Trees</text>
+    </g>
+
+    <path d="M 850 175 L 795 175" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Node 19 -->
+    <g transform="translate(435, 146)" filter="url(#shadow)">
+      <rect width="345" height="58" rx="10" fill="url(#card-node)" stroke="#334155" stroke-width="1.2"/>
+      <rect width="4" height="58" rx="2" fill="#8b5cf6"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">19</text>
+      <text x="38" y="25" class="node-text">Debugging &amp; Concurrency</text>
+      <text x="16" y="44" class="tag-sub">GDB, ASan, Pthreads &amp; Mutexes</text>
+    </g>
+
+    <path d="M 430 175 L 375 175" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+    <!-- Node 20 -->
+    <g transform="translate(35, 146)" filter="url(#shadow)">
+      <rect width="330" height="58" rx="10" fill="url(#card-node)" stroke="#8b5cf6" stroke-width="1.5"/>
+      <rect width="5" height="58" rx="2" fill="#c084fc"/>
+      <text x="16" y="25" class="node-num" fill="#c084fc">20</text>
+      <text x="38" y="25" class="node-text">Undefined Behavior</text>
+      <text x="16" y="44" class="tag-sub">UB Catalog, Compiler Traps &amp; Defense</text>
+    </g>
+  </g>
+
+  <!-- Level 3 -> Volume 2 Bridge Connector -->
+  <path d="M 650 870 L 650 915" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+
+  <!-- ================= TIER 4: VOLUME 2 MEMORY CORRUPTION VULNERABILITIES ================= -->
+  <g transform="translate(50, 920)">
+    <!-- Container -->
+    <rect width="1200" height="195" rx="16" fill="url(#grad-tier4)" stroke="#ef4444" stroke-width="1.8" stroke-opacity="0.5" filter="url(#shadow)"/>
+    
+    <!-- Tier Badge -->
+    <rect x="24" y="-14" width="460" height="28" rx="14" fill="#881337" stroke="#ef4444" stroke-width="1.5"/>
+    <circle cx="40" cy="0" r="4.5" fill="#f87171"/>
+    <text x="54" y="4" class="tier-header" font-size="12" fill="#fecdd3">VOLUME 2: OFFENSIVE SECURITY &amp; MEMORY CORRUPTION</text>
+
+    <!-- Subdomains Pipeline Grid: 7 perfectly distributed columns -->
+    <!-- Col 0 -->
+    <g transform="translate(35, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">ARCH 00</text>
+      <text x="14" y="46" class="node-text" font-size="12">OS Memory Model</text>
+    </g>
+
+    <!-- Col 1 -->
+    <g transform="translate(198, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">VULN 01</text>
+      <text x="14" y="46" class="node-text" font-size="12">Stack Overflows</text>
+    </g>
+
+    <!-- Col 2 -->
+    <g transform="translate(361, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">VULN 02</text>
+      <text x="14" y="46" class="node-text" font-size="12">Heap &amp; UAF</text>
+    </g>
+
+    <!-- Col 3 -->
+    <g transform="translate(524, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">VULN 03</text>
+      <text x="14" y="46" class="node-text" font-size="12">Pointer Sub/OOB</text>
+    </g>
+
+    <!-- Col 4 -->
+    <g transform="translate(687, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">VULN 04</text>
+      <text x="14" y="46" class="node-text" font-size="12">Integer Wraps</text>
+    </g>
+
+    <!-- Col 5 -->
+    <g transform="translate(850, 36)" filter="url(#shadow)">
+      <rect width="148" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#ef4444" stroke-width="1"/>
+      <text x="14" y="24" class="node-num" fill="#f87171">VULN 05</text>
+      <text x="14" y="46" class="node-text" font-size="12">Format Strings</text>
+    </g>
+
+    <!-- Col 6: Perfectly fits inside with 35px right padding! -->
+    <g transform="translate(1013, 36)" filter="url(#shadow)">
+      <rect width="152" height="64" rx="8" fill="url(#card-node-vol2)" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="14" y="24" class="node-num" fill="#38bdf8">DEFENSE 06</text>
+      <text x="14" y="42" class="node-text" font-size="11.5" fill="#38bdf8">ASLR, DEP &amp; W^X</text>
+      <text x="14" y="56" class="tag-sub" font-size="9.5" fill="#93c5fd">Stack Canaries</text>
+    </g>
+
+    <!-- Bottom summary tag inside volume 2 -->
+    <text x="35" y="145" class="subtitle" font-size="12" fill="#fda4af">🎯 Offensive Engineering: Reversing binary control flow, arbitrary RAM overwrite, shellcode execution &amp; mitigation bypasses.</text>
+  </g>
+</svg>
