@@ -1,0 +1,16 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+void swap(int *a ,int *b){
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+int main(){
+    int a =21;
+    int b =17;
+    printf("main before change: a=%d, b=%d\n",a,b);
+    swap(&a,&b);
+    printf("main after change : a=%d, b=%d\n",a,b);
+    return EXIT_SUCCESS;
+}

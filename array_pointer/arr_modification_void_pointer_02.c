@@ -9,7 +9,7 @@ int main(void) {
     arr[2]=&nums[2];
     //change value 
     *arr[3]=999;
-    printf("arr itself: %p\n", (void *)arr);
+    printf("arr itself: %p\n", (void *)(arr));
     printf("arr[0] points to: %p -> value %d\n", (void *)arr[0], *arr[0]); // 32
     printf("%d",*arr[3]);
 }

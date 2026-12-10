@@ -12,7 +12,7 @@ int main(void) {
     printf("3[doses]     = %d\n", 3[doses]);
 
     printf("\n=== Address Scaling (int * steps by 4 bytes) ===\n");
-    printf("doses     = %p\n", (void *)doses);
+    printf("doses     = %p\n", (void *)(doses));
     printf("doses + 1 = %p\n", (void *)(doses + 1));
 
     /* 2. String example: single char (%c) vs substring pointer (%s) */
@@ -24,7 +24,8 @@ int main(void) {
     printf("*(str + 6) = %c\n", *(str + 6));
     printf("*(6 + str) = %c\n", *(6 + str));
     printf("6[str]     = %c\n", 6[str]);
-
+    
+    //pointer start reading from index 6 : 
     printf("\n=== Substring from Index 6 (%%s expects a char * address) ===\n");
     printf("str + 6    = %s\n", str + 6);
     printf("6 + str    = %s\n", 6 + str);
@@ -32,7 +33,7 @@ int main(void) {
     printf("&6[str]    = %s\n", &6[str]);
 
     printf("\n=== Address Scaling (char * steps by 1 byte) ===\n");
-    printf("str        = %p\n", (void *)str);
+    printf("str        = %p\n", (void *)(str));
     printf("str + 1    = %p\n", (void *)(str + 1));
 
     return 0;
