@@ -1,0 +1,597 @@
+C STORAGE CLASSES, MEMORY SECTIONS, LIFETIME, AND CROSS-FILE ACCESS
+==================================================================
+Detailed study notes with ASCII tables, examples, and build commands
+C11/C17 baseline; C23 additions noted separately.
+
+IMPORTANT FIRST
+---------------
+1. Storage duration = how long an object exists.
+2. Scope = where a name can be written in source code.
+3. Linkage = whether declarations in different scopes/files name the same entity.
+4. Memory section = typical linker/runtime implementation, NOT a C language guarantee.
+5. 'Accessible from other .c?' below means DIRECTLY BY NAME using a declaration,
+   not indirectly through an exported function or pointer.
+6. An object can be on the stack in a typical build, but an optimizer may keep
+   it in a register or remove it entirely. 'register' does not force a CPU register.
+
+SECTION 1: MASTER TABLE
+=======================
++----+------------------------------------------+----------------------+--------------------+----------------+------------------+
+| #  | Declaration / context                    | Typical location     | Storage duration   | Linkage        | Other .c direct? |
++----+------------------------------------------+----------------------+--------------------+----------------+------------------+
+| 01 | int a = 10; (block scope)                | stack/register       | automatic          | none           | No               |
+| 02 | int a; (block scope)                     | stack/register       | automatic          | none           | No               |
+| 03 | auto int a = 10; (block scope)           | stack/register       | automatic          | none           | No               |
+| 04 | register int a = 10; (block scope)       | register/stack       | automatic          | none           | No               |
+| 05 | static int a = 10; (block scope)         | .data                | static             | none           | No               |
+| 06 | static int a; (block scope)              | .bss                 | static             | none           | No               |
+| 07 | static int a = 0; (block scope)          | .bss usually         | static             | none           | No               |
+| 08 | int a = 10; (file scope)                 | .data                | static             | external       | Yes              |
+| 09 | int a; (file scope)                      | .bss usually         | static             | external       | Yes              |
+| 10 | int a = 0; (file scope)                  | .bss usually         | static             | external       | Yes              |
+| 11 | static int a = 10; (file scope)          | .data                | static             | internal       | No               |
+| 12 | static int a; (file scope)               | .bss                 | static             | internal       | No               |
+| 13 | const int a = 10; (file scope)           | .rodata usually      | static             | external (C)   | Yes              |
+| 14 | static const int a = 10; (file scope)    | .rodata usually      | static             | internal       | No               |
+| 15 | const int a = 10; (block scope)          | stack/optimized      | automatic          | none           | No               |
+| 16 | extern int a; (file scope)               | no new allocation    | defined elsewhere  | external*      | Yes*             |
+| 17 | extern int a; (block scope)              | no new allocation    | defined elsewhere  | external*      | Yes*             |
+| 18 | extern int a = 10; (file scope)          | .data (definition)   | static             | external       | Yes              |
+| 19 | int arr[4] = {1,2,3,4}; (file scope)    | .data                | static             | external       | Yes              |
+| 20 | int arr[4]; (file scope)                | .bss                 | static             | external       | Yes              |
+| 21 | static int arr[4]; (file scope)         | .bss                 | static             | internal       | No               |
+| 22 | int arr[4] = {1,2,3,4}; (block scope)   | stack/optimized      | automatic          | none           | No               |
+| 23 | static int arr[4] = {1,2,3,4}; (block)  | .data                | static             | none           | No               |
+| 24 | char s[] = "hello"; (block scope)        | stack (array)        | automatic          | none           | No               |
+| 25 | char *p = "hello"; (block scope)         | p: stack/register;   | p: automatic       | none           | No (p)           |
+|    |                                          | literal: .rodata*    | literal: static    |                |                  |
+| 26 | static char *p = "hello"; (block)        | p: .data; literal:   | p: static          | none           | No (p)           |
+|    |                                          | .rodata*             | literal: static    |                |                  |
+| 27 | int *p = malloc(...); (block)           | p: stack; object:    | p: automatic;      | none (p)       | No (p)           |
+|    |                                          | heap                 | object: allocated  |                |                  |
+| 28 | static int *p; (file scope)             | p: .bss; target:     | p: static; target: | internal       | No (p)           |
+|    |                                          | depends              | depends            |                |                  |
+| 29 | void f(void) { ... } (file scope)        | .text                | N/A (function)     | external       | Yes              |
+| 30 | static void f(void) { ... }              | .text                | N/A (function)     | internal       | No               |
+| 31 | extern void f(void); (declaration)       | no new allocation    | N/A (function)     | external*      | Yes*             |
+| 32 | typedef int Count;                      | no object allocated  | N/A (type alias)   | none           | N/A              |
+| 33 | enum { LIMIT = 10 };                    | no object allocated  | N/A (enum const)   | none           | N/A              |
+| 34 | _Thread_local int a = 10; (file)        | TLS .tdata           | thread             | external       | Yes**            |
+| 35 | static _Thread_local int a; (file)      | TLS .tbss            | thread             | internal       | No               |
+| 36 | static _Thread_local int a = 10; (block)| TLS .tdata           | thread             | none           | No               |
++----+------------------------------------------+----------------------+--------------------+----------------+------------------+
+* 'extern' may inherit earlier visible linkage; cross-file access needs a compatible externally linked definition.
+** Each thread has its OWN instance; other files can refer to that thread's instance.
+'Lifetime' of automatic objects: from entry into their associated block until exit
+(with VLA-specific rules). Static objects exist for the entire program execution.
+Thread objects exist for the duration of the corresponding thread.
+The literal "hello" has static storage duration; do not attempt to modify it.
+
+SECTION 2: BASIC EXAMPLES
+=========================
+
+EXAMPLE 1: AUTOMATIC LOCAL VARIABLE
+-----------------------------------
+#include <stdio.h>
+void demo(void) {
+    int a = 10;           // auto int a = 10; is equivalent here
+    printf("%d\n", a);
+}
+int main(void) { demo(); demo(); }
+Location: typically stack/register. Duration: automatic. Scope: block.
+Linkage: none. Other .c: NO. Each call creates a fresh a.
+
+EXAMPLE 2: REGISTER
+-------------------
+void demo(void) {
+    register int counter = 0;
+    counter++;
+    // int *p = &counter;  // ERROR: cannot take address of register object
+}
+Location: compiler decides. Duration: automatic. Linkage: none. Other .c: NO.
+
+EXAMPLE 3: STATIC LOCAL PRESERVES VALUE
+---------------------------------------
+#include <stdio.h>
+void count(void) {
+    static int calls = 0;
+    ++calls;
+    printf("%d\n", calls);
+}
+int main(void) { count(); count(); count(); }
+Output: 1 2 3 (on separate lines)
+Location: .bss usually. Duration: entire program. Scope: block.
+Linkage: none. Other .c: NO directly.
+
+EXAMPLE 4: INITIALIZED STATIC LOCAL
+-----------------------------------
+void demo(void) {
+    static int id = 42;
+    ++id;
+}
+Location: .data usually. Duration: entire program. Linkage: none.
+Other .c: NO directly. Initialized once, not on each call.
+
+EXAMPLE 5: GLOBAL VARIABLE
+--------------------------
+/* data.c */
+int shared = 100;
+/* data.h */
+#ifndef DATA_H
+#define DATA_H
+extern int shared;
+#endif
+/* main.c */
+#include <stdio.h>
+#include "data.h"
+int main(void) { printf("%d\n", shared); return 0; }
+Build: gcc -std=c11 -Wall -Wextra main.c data.c -o app
+Run: ./app
+Location: .data. Duration: entire program. Linkage: external.
+Other .c: YES, when declared and linked.
+
+EXAMPLE 6: UNINITIALIZED GLOBAL
+-------------------------------
+/* data.c */
+int shared;
+/* main.c */
+#include <stdio.h>
+extern int shared;
+int main(void) { shared = 55; printf("%d\n", shared); }
+Build: gcc main.c data.c -o app
+Location: .bss usually. Duration: entire program. Linkage: external.
+Other .c: YES. Note: file-scope 'int shared;' is a tentative definition.
+
+EXAMPLE 7: FILE-STATIC PRIVATE GLOBAL
+-------------------------------------
+/* data.c */
+static int secret = 123;
+int read_secret(void) { return secret; }
+/* data.h */
+#ifndef DATA_H
+#define DATA_H
+int read_secret(void);
+#endif
+/* main.c */
+#include <stdio.h>
+#include "data.h"
+int main(void) { printf("%d\n", read_secret()); }
+Build: gcc main.c data.c -o app
+Location: secret in .data; read_secret in .text.
+secret: static duration, internal linkage, NOT directly accessible by name
+from main.c. The public function allows controlled indirect access.
+
+EXAMPLE 8: PRIVATE STATIC FUNCTION
+----------------------------------
+/* module.c */
+static int double_it(int n) { return 2 * n; }
+int public_api(int n) { return double_it(n); }
+/* main.c */
+#include <stdio.h>
+int public_api(int);
+int main(void) { printf("%d\n", public_api(7)); }
+Build: gcc main.c module.c -o app
+Functions: typically .text; functions do NOT have object storage duration.
+public_api has external linkage; double_it has internal linkage.
+
+EXAMPLE 9: CONST DOES NOT MEAN STATIC
+-------------------------------------
+/* config.c */
+const int max_connections = 64;
+/* main.c */
+#include <stdio.h>
+extern const int max_connections;
+int main(void) { printf("%d\n", max_connections); }
+Build: gcc main.c config.c -o app
+Location: often .rodata. Duration: static. Linkage: external IN C.
+Other .c: YES. C++ has different default linkage rules for file-scope const.
+
+EXAMPLE 10: LOCAL CONST
+-----------------------
+void f(void) { const int limit = 10; (void)limit; }
+Location: stack/register/optimized away. Duration: automatic.
+Linkage: none. Other .c: NO. const controls modification, not lifetime.
+
+EXAMPLE 11: ARRAY AT FILE SCOPE
+-------------------------------
+/* arrays.c */
+int scores[3] = {10, 20, 30};
+/* main.c */
+#include <stdio.h>
+extern int scores[3];
+int main(void) { printf("%d\n", scores[1]); }
+Build: gcc main.c arrays.c -o app
+Location: .data. Duration: static. Linkage: external. Other .c: YES.
+
+EXAMPLE 12: ARRAY INSIDE FUNCTION
+---------------------------------
+void f(void) { int scores[3] = {10, 20, 30}; (void)scores; }
+Location: typically stack. Duration: automatic. Linkage: none.
+Other .c: NO. The array itself is local.
+
+EXAMPLE 13: STRING ARRAY VS POINTER TO STRING LITERAL
+-----------------------------------------------------
+void f(void) {
+    char a[] = "hello";       // modifiable local array: usually stack
+    const char *p = "hello";  // local pointer; literal often .rodata
+    a[0] = 'H';               // valid
+    // p[0] = 'H';            // not allowed through const pointer target
+}
+'a' duration automatic; 'p' duration automatic; literal duration static.
+Other .c direct access to local a/p: NO.
+
+EXAMPLE 14: HEAP MEMORY (MALLOC)
+--------------------------------
+#include <stdlib.h>
+void f(void) {
+    int *p = malloc(3 * sizeof *p);
+    if (p == NULL) return;
+    p[0] = 10;
+    free(p);
+}
+'p': automatic duration, usually stack/register.
+Allocated 3-int object: allocated storage duration, typically heap;
+exists from successful malloc until free. No linkage for allocated object.
+Other .c can use it ONLY if you pass/return/share its pointer.
+
+EXAMPLE 15: RETURN POINTER TO HEAP (VALID)
+-----------------------------------------
+#include <stdlib.h>
+int *make_number(void) {
+    int *p = malloc(sizeof *p);
+    if (p != NULL) *p = 99;
+    return p;
+}
+int main(void) {
+    int *p = make_number();
+    if (p == NULL) return 1;
+    free(p);
+    return 0;
+}
+The allocated object survives function return; caller must free it.
+
+EXAMPLE 16: RETURN POINTER TO LOCAL (INVALID)
+---------------------------------------------
+int *bad(void) {
+    int x = 10;
+    return &x; // INVALID USE after return: x's lifetime has ended
+}
+Never dereference the returned pointer. Compiler may warn.
+
+EXAMPLE 17: RETURN POINTER TO STATIC LOCAL (VALID)
+-------------------------------------------------
+int *counter_address(void) {
+    static int counter = 0;
+    return &counter;
+}
+The object persists for the entire program, though its name is local.
+Another .c can use the returned pointer if the function is exported.
+
+EXAMPLE 18: STATIC POINTER VS STATIC POINTEE
+--------------------------------------------
+#include <stdlib.h>
+static int *cache; // pointer: .bss, static duration, internal linkage
+void init(void) { cache = malloc(sizeof *cache); }
+void clear(void) { free(cache); cache = NULL; }
+The pointer variable is static; the object malloc returns is allocated
+and does NOT automatically become static.
+
+EXAMPLE 19: POINTER TO GLOBAL VS GLOBAL POINTER
+-----------------------------------------------
+int global_number = 5;           // .data, static duration, external
+int *global_ptr = &global_number; // .data typically, static, external
+void f(void) {
+    int *local_ptr = &global_number; // local pointer: automatic
+    (void)local_ptr;
+}
+Pointer storage and pointee storage are independent.
+
+EXAMPLE 20: STATIC LOCAL IN RECURSION
+------------------------------------
+#include <stdio.h>
+void recur(int n) {
+    static int total_calls = 0;
+    ++total_calls;
+    if (n > 0) recur(n - 1);
+    printf("%d\n", total_calls);
+}
+int main(void) { recur(2); }
+Output: 3, 3, 3. All recursive calls share one static object.
+
+EXAMPLE 21: SHADOWING DIFFERENT OBJECTS
+---------------------------------------
+#include <stdio.h>
+int value = 10;             // file-scope global
+void f(void) {
+    int value = 20;         // new local object hides global name
+    printf("%d\n", value);
+}
+int main(void) { f(); printf("%d\n", value); }
+Output: 20 then 10. Two objects, different durations and linkage.
+
+EXAMPLE 22: EXTERN INSIDE A FUNCTION
+------------------------------------
+/* globals.c */
+int result = 50;
+/* main.c */
+#include <stdio.h>
+void show(void) {
+    extern int result; // declaration, not automatic local variable
+    printf("%d\n", result);
+}
+int main(void) { show(); }
+Build: gcc main.c globals.c -o app
+The name has block scope, but refers to a static-duration global object.
+
+EXAMPLE 23: DO NOT DEFINE GLOBALS IN HEADERS
+--------------------------------------------
+/* BAD common.h */
+int shared = 10; // every including .c creates a definition
+/* main.c */
+#include "common.h"
+/* other.c */
+#include "common.h"
+Build both files: commonly MULTIPLE DEFINITION linker error.
+CORRECT: header contains 'extern int shared;'; exactly one .c contains
+'int shared = 10;'. Include guards prevent repeated inclusion in a
+translation unit; they do not prevent duplicate definitions across files.
+
+EXAMPLE 24: STATIC IN A HEADER MAKES SEPARATE COPIES
+---------------------------------------------------
+/* bad_state.h */
+static int counter = 0;
+/* a.c */
+#include "bad_state.h"
+void inc(void) { ++counter; }
+/* b.c */
+#include "bad_state.h"
+int get(void) { return counter; }
+Each .c has a DIFFERENT counter. inc() does not change b.c's counter.
+Location: separate .bss objects. Duration: static. Linkage: internal.
+Better: define a single global in a .c, declare extern in a .h, or expose
+public functions that manage a private static object.
+
+EXAMPLE 25: STATIC FUNCTION IN HEADER
+-------------------------------------
+/* math_private.h */
+static int square(int x) { return x * x; }
+Each including translation unit gets its own internal-linkage function
+(compiler may inline it). Usually prefer 'static inline' for small
+header-only helpers, with awareness of C inline rules.
+
+EXAMPLE 26: FUNCTION-LOCAL VARIABLE IN ANOTHER FILE
+---------------------------------------------------
+/* worker.c */
+int work(void) { int local = 7; return local; }
+/* main.c */
+#include <stdio.h>
+int work(void);
+int main(void) { printf("%d\n", work()); }
+Other file can call work(), but cannot refer to 'local' by name.
+
+EXAMPLE 27: DYNAMIC-SIZED LOCAL ARRAY (VLA, C99 OPTIONAL LATER)
+--------------------------------------------------------------
+void f(int n) {
+    if (n <= 0) return;
+    int values[n]; // VLA; automatic duration; compiler support varies
+    values[0] = 1;
+}
+Usually stack, lifetime from declaration to block exit; no linkage.
+Avoid extremely large n because stack exhaustion is possible.
+
+EXAMPLE 28: COMPOUND LITERAL
+----------------------------
+void f(void) {
+    int *p = (int[]){1, 2, 3}; // unnamed array, block-scope literal
+    (void)p;
+}
+In C11/C17, block-scope compound literal has automatic duration;
+file-scope compound literal has static duration. C23 adds options.
+
+EXAMPLE 29: STATIC STRUCT
+-------------------------
+struct State { int count; int enabled; };
+static struct State state = {3, 1};
+Location: .data usually. Duration: static. Linkage: internal.
+Other .c direct: NO. Members are parts of the same object.
+
+EXAMPLE 30: STRUCT WITH POINTER MEMBER
+--------------------------------------
+#include <stdlib.h>
+struct Buffer { char *data; int length; };
+void f(void) {
+    struct Buffer b = {0}; // local struct, automatic
+    b.data = malloc(100);  // allocated object, heap
+    if (b.data != NULL) free(b.data);
+}
+The struct and its dynamically allocated buffer have DIFFERENT durations.
+
+EXAMPLE 31: THREAD-LOCAL GLOBAL (C11)
+------------------------------------
+/* tls.c */
+_Thread_local int request_id = 7;
+/* main.c */
+#include <stdio.h>
+extern _Thread_local int request_id;
+int main(void) { printf("%d\n", request_id); }
+Build: gcc -std=c11 main.c tls.c -o app
+Typical location: TLS .tdata. Duration: thread. Linkage: external.
+Other .c: YES, but each thread sees its own request_id instance.
+
+EXAMPLE 32: PRIVATE THREAD-LOCAL VARIABLE
+-----------------------------------------
+static _Thread_local int errors;
+void add_error(void) { ++errors; }
+Location: TLS .tbss. Duration: thread. Linkage: internal.
+Other .c direct: NO; functions can expose it indirectly.
+
+EXAMPLE 33: BLOCK-SCOPE THREAD-LOCAL
+------------------------------------
+void f(void) {
+    static _Thread_local int calls = 0;
+    ++calls;
+}
+Duration: thread. Scope: block. Linkage: none.
+A block-scope _Thread_local object must also specify static or extern.
+
+EXAMPLE 34: EXTERN THREAD-LOCAL DECLARATION
+-------------------------------------------
+extern _Thread_local int request_id;
+No storage allocated by this declaration alone. The actual definition
+must also be thread-local, and linkage must be compatible.
+
+EXAMPLE 35: FILE-SCOPE STATIC INITIALIZED TO ZERO
+-------------------------------------------------
+static int x = 0;
+Often placed in .bss, not .data, because the zero initializer can be
+represented without bytes in the executable image. Toolchain-dependent.
+
+EXAMPLE 36: READ-ONLY DATA AND STRING LITERALS
+----------------------------------------------
+const char message[] = "hello";  // file-scope array, often .rodata
+const char *ptr = "world";      // pointer often .data, literal .rodata
+'const' is not a promise of a particular linker section.
+
+EXAMPLE 37: STATIC LOCAL WITH ZERO INITIALIZATION
+-------------------------------------------------
+void f(void) {
+    static int count; // initialized to 0 before program starts
+    ++count;
+}
+Static objects without explicit initializer are zero-initialized.
+
+EXAMPLE 38: PARAMETERS
+----------------------
+int sum(int x, int y) { return x + y; }
+Parameters are automatic-duration objects with block scope, no linkage.
+They may be passed in registers or on the stack according to the ABI.
+Other .c cannot access x/y directly, but can call sum if exported.
+
+EXAMPLE 39: C23 'constexpr' OBJECT (VERSION-SPECIFIC)
+----------------------------------------------------
+C23 adds constexpr for object definitions and constant-expression uses.
+Do not assume its presence with -std=c11 or -std=c17. Its exact permitted
+contexts and linkage are different from plain const; consult a C23 compiler.
+
+EXAMPLE 40: C23 'thread_local' SPELLING
+--------------------------------------
+C23 supports thread_local as a spelling of _Thread_local (with C23 rules).
+For portable C11/C17 notes use _Thread_local.
+
+SECTION 3: SCOPE / DURATION / LINKAGE CHEAT SHEET
+================================================
++-----------------------------+--------------------+-----------------+-------------------+
+| Entity                      | Scope              | Duration        | Linkage           |
++-----------------------------+--------------------+-----------------+-------------------+
+| Local ordinary variable     | block              | automatic       | none              |
+| Local static variable       | block              | static          | none              |
+| File-scope ordinary object  | file               | static          | external          |
+| File-scope static object    | file               | static          | internal          |
+| File-scope const object (C) | file               | static          | external          |
+| Local extern declaration    | block              | of defined obj  | usually external  |
+| Function parameter          | function body      | automatic       | none              |
+| Allocated object            | no declared name   | allocated       | none              |
+| File-scope TLS object       | file               | thread          | external/internal |
+| Ordinary function           | file               | not applicable  | external          |
+| Static function             | file               | not applicable  | internal          |
++-----------------------------+--------------------+-----------------+-------------------+
+
+SECTION 4: TYPICAL ELF MEMORY LAYOUT (LINUX)
+============================================
++----------------+-------------------------------------------------------+
+| Region         | Typical contents                                      |
++----------------+-------------------------------------------------------+
+| .text          | machine instructions for functions                    |
+| .rodata        | read-only constants and many string literals          |
+| .data          | nonzero-initialized static-duration objects           |
+| .bss           | zero-initialized static-duration objects              |
+| .tdata         | nonzero-initialized thread-local objects              |
+| .tbss          | zero-initialized thread-local objects                 |
+| heap           | allocations via malloc/calloc/realloc                |
+| stack          | call frames and many automatic objects               |
+| registers      | arguments, temporary values, optimized local objects |
++----------------+-------------------------------------------------------+
+NOTE: macOS uses Mach-O, with different segment/section names (for example,
+__TEXT,__text; __TEXT,__const; __DATA,__data; __DATA,__bss). These ELF names
+are conceptual on macOS, not literal names in its executables.
+
+SECTION 5: PRACTICAL COMPILER COMMANDS
+======================================
+Linux ELF:
+  gcc -std=c11 -Wall -Wextra -O0 -c sample.c -o sample.o
+  readelf -S sample.o
+  nm -C sample.o
+  objdump -t sample.o
+  size sample.o
+
+macOS Mach-O (Clang / Apple toolchain):
+  clang -std=c11 -Wall -Wextra -O0 -c sample.c -o sample.o
+  otool -l sample.o
+  nm sample.o
+  size sample.o
+
+To experiment, create sample.c:
+  int global_init = 10;
+  int global_zero;
+  static int private_init = 20;
+  static int private_zero;
+  const int readonly_global = 30;
+  void demo(void) {
+      static int local_static = 40;
+      int local_auto = 50;
+      (void)local_static;
+      (void)local_auto;
+      (void)private_init;
+      (void)private_zero;
+  }
+Some variables may be optimized or removed even at -O0 depending on
+compiler and toolchain. Debug symbols and symbol visibility vary.
+
+SECTION 6: COMMON MISTAKES / EXAM TRAPS
+======================================
+1. 'static' INSIDE function does NOT mean file-only linkage. It means
+   static duration and block scope; the name has NO linkage.
+2. 'static' OUTSIDE function gives internal linkage (file-private name).
+3. 'extern' is a declaration, not a guarantee a definition exists.
+4. '#include' is textual preprocessing, not a way to export variables.
+5. 'int x;' at file scope is a tentative definition, typically .bss.
+6. 'int x;' inside a function is uninitialized automatic storage;
+   reading it before initialization is undefined behavior.
+7. Global/static variables without initializers are initialized to zero.
+8. 'const' does not mean static duration or internal linkage in C.
+9. 'register' does not guarantee a CPU register and forbids taking &.
+10. A pointer on the stack can point to data on the heap or in .rodata.
+11. The same header with 'static int x;' gives one separate x per .c.
+12. Function instructions typically live in .text; functions are not
+    objects with automatic/static storage duration.
+13. File scope is a property of source names; memory section is an
+    implementation property. They are NOT interchangeable.
+14. Access from another .c requires a visible declaration AND a linked
+    definition with compatible type and external linkage.
+15. For TLS, 'other .c' does not mean 'same instance in every thread'.
+16. Thread-local and allocated storage durations are not among the
+    original four textbook storage-class keywords.
+17. A declaration of a variable is not necessarily a definition.
+18. 'static' can also appear in array function parameter syntax, where
+    it expresses a minimum array argument size, NOT static duration:
+       void process(int a[static 5]);
+19. The C standard defines behavior, not exact .data/.bss placement.
+20. On macOS, inspect Mach-O rather than assuming ELF section names.
+
+SECTION 7: QUICK DECISION TREE
+==============================
+Is it an object allocated by malloc?
+  YES -> allocated duration, heap typically; free it.
+  NO  -> Is it declared _Thread_local?
+           YES -> thread duration, TLS usually.
+           NO  -> Is it declared at file scope?
+                    YES -> static duration; external linkage unless static.
+                    NO  -> Is it declared static inside a block?
+                             YES -> static duration, no linkage.
+                             NO  -> usually automatic duration, no linkage.
+Can another .c refer to it directly by name?
+  Only if the name has external linkage and that other file has an
+  appropriate declaration and both files are linked into the program.
+
+END OF NOTES
+
